@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rick & Morty API Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e5e7eb;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #111827;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        button {
+            background: #22c55e;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .character {
+            background: #1f2933;
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .character img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Rick & Morty API — REST vs GraphQL</h1>
+
+    <div class="container">
+        <div class="card">
+            <h2>REST API</h2>
+            <button onclick="loadREST()">Cargar personajes (REST)</button>
+            <div id="rest" class="grid"></div>
+        </div>
+
+        <div class="card">
+            <h2>GraphQL</h2>
+            <button onclick="loadGraphQL()">Cargar personajes (GraphQL)</button>
+            <div id="graphql" class="grid"></div>
+        </div>
+    </div>
+
+    <script>
+        async function loadREST() {
+            const container = document.getElementById("rest");
+            container.innerHTML = "Cargando...";
+
+            const res = await fetch("https://rickandmortyapi.com/api/character");
+            const data = await res.json();
+
+            container.innerHTML = data.results.slice(0, 8).map(c => `
+    <div class="character">
+      <img src="${c.image}" />
+      <div>${c.name}</div>
+      <div class="label">${c.status}</div>
+    </div>
+  `).join("");
+        }
+
+        async function loadGraphQL() {
+            const container = document.getElementById("graphql");
+            container.innerHTML = "Cargando...";
+
+            const query = `
+    query {
+      characters(page: 1) {
+        results {
+          name
+          image
+          status
+        }
+      }
+    }
+  `;
+
+            const res = await fetch("https://rickandmortyapi.com/graphql", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ query })
+            });
+
+            const data = await res.json();
+
+            container.innerHTML = data.data.characters.results.slice(0, 8).map(c => `
+    <div class="character">
+      <img src="${c.image}" />
+      <div>${c.name}</div>
+      <div class="label">${c.status}</div>
+    </div>
+  `).join("");
+        }
+    </script>
+
+</body>
+
+</html>
